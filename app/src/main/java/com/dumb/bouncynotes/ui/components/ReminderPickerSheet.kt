@@ -58,7 +58,6 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
-import java.util.TimeZone
 
 // ---------------------------------------------------------------------------
 // Selector de recordatorio — rediseño.
@@ -126,26 +125,6 @@ private fun atTime(dayMillis: Long, hour: Int, minute: Int): Long = Calendar.get
 private fun startOfDayFromToday(offsetDays: Int): Long = Calendar.getInstance().apply {
     add(Calendar.DAY_OF_YEAR, offsetDays)
 }.let { startOfDay(it.timeInMillis) }
-
-// El DatePicker de Material3 trabaja SIEMPRE en UTC: recibe y devuelve
-// "medianoche UTC del día". Si se mezcla tal cual con la hora local, el día
-// puede correrse uno para atrás (bug ya ocurrido en esta app). Estas dos
-// funciones son el único punto donde se convierte entre los dos mundos.
-private fun utcMidnightOfLocalDay(millis: Long): Long {
-    val local = Calendar.getInstance().apply { timeInMillis = millis }
-    return Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply {
-        clear()
-        set(local.get(Calendar.YEAR), local.get(Calendar.MONTH), local.get(Calendar.DAY_OF_MONTH))
-    }.timeInMillis
-}
-
-private fun localDayFromUtcMidnight(utcMillis: Long): Long {
-    val utc = Calendar.getInstance(TimeZone.getTimeZone("UTC")).apply { timeInMillis = utcMillis }
-    return Calendar.getInstance().apply {
-        clear()
-        set(utc.get(Calendar.YEAR), utc.get(Calendar.MONTH), utc.get(Calendar.DAY_OF_MONTH))
-    }.timeInMillis
-}
 
 private fun formatTime(hour: Int, minute: Int): String {
     val hour12 = if (hour % 12 == 0) 12 else hour % 12

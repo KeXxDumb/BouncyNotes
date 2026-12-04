@@ -67,7 +67,14 @@ class OpenBnotesActivity : ComponentActivity() {
                 }
 
                 is ShareFileManager.ReadResult.Success -> {
-                    val notes = ShareFileManager.prepareForImport(this@OpenBnotesActivity, result.payload)
+                    val notes = try {
+                        ShareFileManager.prepareForImport(this@OpenBnotesActivity, result.payload)
+                    } catch (t: Throwable) {
+                        // Copiar medios puede quedarse sin memoria en un
+                        // teléfono justo: se informa en vez de tumbar la app.
+                        status.value = "No se pudieron extraer los archivos adjuntos."
+                        return@launch
+                    }
                     if (notes.isEmpty()) {
                         status.value = "El archivo no contiene notas."
                     } else {
